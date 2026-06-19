@@ -34,12 +34,18 @@ def _registra(form):
         "km": _numero(form.get("km")),
         "notti": _intero(form.get("notti")),
     }
-    ok, motivazione = validator.valida(richiesta)
+    ok, motivazione = validator.valida(richiesta, richieste_esistenti=richieste)
     if ok:
+        mese = storage.mese(richiesta)
         gia_riconosciuta = storage.esente_riconosciuta_nel_mese(
-            richieste, richiesta["dipendente"], storage.mese(richiesta)
+            richieste, richiesta["dipendente"], mese
         )
-        esente, imponibile, dettaglio = calculator.calcola(richiesta, gia_riconosciuta)
+        agile_gia_rimborsate = storage.agile_rimborsate_nel_mese(
+            richieste, richiesta["dipendente"], mese
+        )
+        esente, imponibile, dettaglio = calculator.calcola(
+            richiesta, gia_riconosciuta, agile_gia_rimborsate
+        )
         richiesta.update(
             stato="valida",
             motivazione="",
@@ -110,19 +116,19 @@ def riepilogo():
         gruppo["esente"] = round(gruppo["esente"] + r["quota_esente"], 2)
         gruppo["imponibile"] = round(gruppo["imponibile"] + r["quota_imponibile"], 2)
         gruppo["richieste"] += 1
-    righe = [
-        {
+    righe = []
+    for (mese, dipendente), dati in sorted(gruppi.items(), reverse=True):
+        plafond_mese = rules.PLAFOND_MENSILE if mese >= "2026-01" else rules.PLAFOND_MENSILE_2025
+        righe.append({
             "mese": mese,
             "dipendente": dipendente,
             "esente": dati["esente"],
             "imponibile": dati["imponibile"],
             "richieste": dati["richieste"],
             "percentuale_plafond": min(
-                round(dati["esente"] / rules.PLAFOND_MENSILE * 100), 100
+                round(dati["esente"] / plafond_mese * 100), 100
             ),
-        }
-        for (mese, dipendente), dati in sorted(gruppi.items(), reverse=True)
-    ]
+        })
     return render_template(
         "riepilogo.html", righe=righe, plafond=rules.PLAFOND_MENSILE
     )
