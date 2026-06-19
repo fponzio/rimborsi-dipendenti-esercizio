@@ -4,11 +4,13 @@ from datetime import date, timedelta
 
 from src import rules
 
+MAX_GIORNI_RICHIESTA = 366
+
 
 def _date_coperte(richiesta):
     """Insieme delle date coperte dalla richiesta (per categorie a giornate)."""
     inizio = date.fromisoformat(richiesta["data"])
-    giorni = richiesta.get("giorni") or 1
+    giorni = min(richiesta.get("giorni") or 1, MAX_GIORNI_RICHIESTA)
     return {inizio + timedelta(days=i) for i in range(giorni)}
 
 
@@ -73,6 +75,8 @@ def valida(richiesta, richieste_esistenti=None):
     if categoria in rules.CATEGORIE_A_GIORNATE:
         giorni = richiesta.get("giorni")
         if not giorni or giorni <= 0:
+            return False, "numero di giornate non valido"
+        if giorni > MAX_GIORNI_RICHIESTA:
             return False, "numero di giornate non valido"
 
     if categoria == "chilometrico":

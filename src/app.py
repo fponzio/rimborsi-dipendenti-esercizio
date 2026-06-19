@@ -5,6 +5,7 @@ from flask import Flask, redirect, render_template, request, url_for
 from src import calculator, rules, storage, validator
 
 app = Flask(__name__)
+app.secret_key = "cambia-questa-chiave-in-produzione"
 
 
 def _numero(valore):
