@@ -2,20 +2,25 @@
 {% block titolo %}Normativa vigente{% endblock %}
 {% block contenuto %}
 <h1>Normativa vigente</h1>
-<p class="nota">Parametri applicati dal sistema. Fonte: {{ rules.RIFERIMENTO_NORMATIVO }}.</p>
+<p class="nota">Parametri applicati dal sistema. Fonte: {{ rules.RIFERIMENTO_NORMATIVO }}. Decorrenza: 01/01/2026.</p>
 
 <table class="tabella">
   <thead>
     <tr>
       <th>Categoria</th>
-      <th class="num">Massimale di esenzione</th>
+      <th class="num">Massimale di esenzione (dal 01/01/2026)</th>
     </tr>
   </thead>
   <tbody>
     {% for codice, massimale in rules.MASSIMALI_GIORNALIERI.items() %}
     <tr>
       <td>{{ rules.CATEGORIE[codice] }}</td>
-      <td class="num">{{ "%.2f"|format(massimale) }} € / giorno</td>
+      <td class="num">
+        {{ "%.2f"|format(massimale) }} € / giorno
+        {% if codice == "lavoro_agile" %}
+        <span class="nota">(max {{ rules.MAX_GIORNI_AGILE_MENSILI }} gg/mese)</span>
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
     <tr>
@@ -41,5 +46,11 @@
     <li>La quota esente effettiva è limitata dalla capienza residua del plafond mensile del dipendente.</li>
     <li>La parte eccedente è quota imponibile e concorre alla formazione del reddito.</li>
   </ol>
+  <p class="nota">Per le trasferte estere superiori a 5 giornate (dal 01/01/2026) il massimale è ridotto del 10% dalla 6ª giornata e del 20% dall'11ª. L'indennità per lavoro agile non è cumulabile con le indennità di trasferta nella stessa giornata.</p>
+</section>
+
+<section class="scheda">
+  <h2>Regime transitorio</h2>
+  <p>Le spese con data di sostenimento fino al 31/12/2025 restano soggette ai massimali previgenti (Circ. MEF 41/2024): trasferta Italia {{ "%.2f"|format(rules.MASSIMALI_GIORNALIERI_2025["trasferta_italia"]) }} €/gg, estero {{ "%.2f"|format(rules.MASSIMALI_GIORNALIERI_2025["trasferta_estero"]) }} €/gg, pasto {{ "%.2f"|format(rules.MASSIMALI_GIORNALIERI_2025["pasto"]) }} €/gg, km {{ "%.2f"|format(rules.MASSIMALE_KM_2025) }} €/km, notte {{ "%.2f"|format(rules.MASSIMALE_NOTTE_2025) }} €, plafond {{ "%.2f"|format(rules.PLAFOND_MENSILE_2025) }} €/mese.</p>
 </section>
 {% endblock %}
