@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from src import rules
+
 PERCORSO_DATI = Path(__file__).resolve().parent.parent / "data" / "richieste.json"
 
 
@@ -38,3 +40,19 @@ def esente_riconosciuta_nel_mese(richieste, dipendente, mese_riferimento):
         and mese(r) == mese_riferimento
     )
     return round(totale, 2)
+
+
+def agile_rimborsate_nel_mese(richieste, dipendente, mese_riferimento):
+    """Giornate lavoro_agile valide già riconosciute al dipendente nel mese.
+
+    Restituisce al massimo MAX_GIORNI_AGILE_MENSILI, coerente con il limite normativo.
+    """
+    totale = sum(
+        r.get("giorni", 0)
+        for r in richieste
+        if r["dipendente"] == dipendente
+        and r["stato"] == "valida"
+        and r.get("categoria") == "lavoro_agile"
+        and mese(r) == mese_riferimento
+    )
+    return min(totale, rules.MAX_GIORNI_AGILE_MENSILI)
